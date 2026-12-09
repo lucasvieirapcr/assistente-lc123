@@ -1,0 +1,7 @@
+.venv/
+.cache/
+.env
+*.db
+__pycache__/
+.pytest_cache/
+avaliacao/respostas.json

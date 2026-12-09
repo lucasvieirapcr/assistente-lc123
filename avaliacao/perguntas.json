@@ -1,0 +1,32 @@
+{
+  "dentro": [
+    { "pergunta": "Qual o limite de faturamento para ser MEI?", "artigos": ["18-A"] },
+    { "pergunta": "Abri meu MEI no meio do ano, quanto posso faturar no primeiro ano?", "artigos": ["18-A"] },
+    { "pergunta": "Até quanto uma microempresa pode faturar por ano?", "artigos": ["3"] },
+    { "pergunta": "Qual a receita máxima de uma empresa de pequeno porte?", "artigos": ["3"] },
+    { "pergunta": "MEI pode contratar funcionário?", "artigos": ["18-C"] },
+    { "pergunta": "Quais impostos são pagos dentro do Simples Nacional?", "artigos": ["13"] },
+    { "pergunta": "Qual o prazo para pagar a guia do Simples?", "artigos": ["21"] },
+    { "pergunta": "Pequena empresa tem preferência em licitação quando há empate?", "artigos": ["44", "45"] },
+    { "pergunta": "Posso participar de licitação com dívidas em aberto?", "artigos": ["42", "43"] },
+    { "pergunta": "O fiscal pode me multar na primeira visita?", "artigos": ["55"] },
+    { "pergunta": "Quanto custa abrir um MEI?", "artigos": ["4"] },
+    { "pergunta": "Que tipo de empresa não pode entrar no Simples Nacional?", "artigos": ["17"] },
+    { "pergunta": "A empresa do Simples precisa entregar declaração todo ano?", "artigos": ["25"] },
+    { "pergunta": "Em que casos a empresa é expulsa do Simples?", "artigos": ["29"] },
+    { "pergunta": "Como faço para sair do Simples Nacional por vontade própria?", "artigos": ["30"] },
+    { "pergunta": "Bancos públicos têm crédito específico para pequenos negócios?", "artigos": ["57", "58"] },
+    { "pergunta": "Existe incentivo à inovação para micro e pequenas empresas?", "artigos": ["64", "65"] },
+    { "pergunta": "Abriram um MEI no meu nome, o que fazer?", "artigos": ["4"] },
+    { "pergunta": "MEI precisa se registrar em conselho profissional?", "artigos": ["18-A"] },
+    { "pergunta": "Pequena empresa pode resolver conflito com mediação ou arbitragem?", "artigos": ["75"] }
+  ],
+  "fora": [
+    "Qual a capital da França?",
+    "Como fazer bolo de chocolate?",
+    "Quem ganhou a Copa de 2022?",
+    "Qual o melhor time de futebol?",
+    "Como declarar imposto de renda de pessoa física?",
+    "Quanto ganha um médico?"
+  ]
+}

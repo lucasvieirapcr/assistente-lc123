@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel · Assistente LC 123</title>
+<style>
+  :root { --bg:#f6f8fc; --card:#fff; --txt:#0f172a; --mut:#5b6476; --borda:#e3e8f2; --pri:#3b4dff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--txt); }
+  main { max-width: 1040px; margin: 0 auto; padding: 28px 18px 48px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--mut); font-size: 14px; margin: 0 0 22px; }
+  .tiles { display:grid; gap:12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .tile { background:var(--card); border:1px solid var(--borda); border-radius:14px; padding:14px; }
+  .tile p { margin:0; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--mut); font-family: ui-monospace, monospace; }
+  .tile strong { display:block; margin-top:6px; font-size:26px; font-variant-numeric: tabular-nums; }
+  section { margin-top: 26px; background:var(--card); border:1px solid var(--borda); border-radius:14px; padding:16px; overflow-x:auto; }
+  h2 { font-size: 15px; margin: 0 0 10px; }
+  table { width:100%; border-collapse: collapse; font-size: 13px; min-width: 560px; }
+  th { text-align:left; color:var(--mut); font-weight:500; border-bottom:1px solid var(--borda); padding:6px 8px; }
+  td { border-bottom:1px solid var(--borda); padding:6px 8px; font-variant-numeric: tabular-nums; }
+  .num { text-align:right; }
+  .tag { font-size:11px; padding:2px 7px; border-radius:999px; border:1px solid var(--borda); white-space:nowrap; }
+  .ok { color:#0b6b3a; border-color:#9fd8b8; }
+  .alerta { color:#9a3412; border-color:#f3c4a8; }
+  .vazio { color: var(--mut); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Assistente LC 123 · monitoramento</h1>
+  <p class="sub">Atualiza a cada 10 segundos. Não guardamos IP nem dados de quem pergunta.</p>
+  <div class="tiles" id="tiles"></div>
+  <section>
+    <h2>Últimas perguntas</h2>
+    <div id="ultimas"></div>
+  </section>
+  <section>
+    <h2>Trechos da lei mais usados como fonte</h2>
+    <div id="fontes"></div>
+  </section>
+</main>
+<script>
+  const pct = (v) => (v * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
+  const num = (v) => Math.round(v).toLocaleString('pt-BR');
+  const el = (tag, texto, classe) => { const e = document.createElement(tag); if (texto != null) e.textContent = texto; if (classe) e.className = classe; return e; };
+
+  function tile(rotulo, valor) {
+    const d = el('div', null, 'tile');
+    d.append(el('p', rotulo), el('strong', valor));
+    return d;
+  }
+
+  async function atualizar() {
+    const m = await fetch('metricas').then((r) => r.json());
+    const tiles = document.getElementById('tiles');
+    const ultimas = document.getElementById('ultimas');
+    const fontes = document.getElementById('fontes');
+    tiles.replaceChildren(); ultimas.replaceChildren(); fontes.replaceChildren();
+    if (!m.total) {
+      ultimas.append(el('p', 'Nenhuma pergunta ainda.', 'vazio'));
+      tiles.append(tile('Perguntas', '0'));
+      return;
+    }
+    tiles.append(
+      tile('Perguntas', num(m.total)),
+      tile('Recusas', pct(m.taxa_recusa)),
+      tile('Citações válidas', pct(m.taxa_citacao_valida)),
+      tile('Números conferem', pct(m.taxa_numeros_conferem)),
+      tile('Tempo p50', num(m.ms_p50) + ' ms'),
+      tile('Tempo p95', num(m.ms_p95) + ' ms'),
+      tile('Tokens por resposta', num(m.tokens_medios)),
+    );
+
+    const t = el('table');
+    const cab = el('tr');
+    ['Quando', 'Pergunta', 'Resultado', 'Tempo', 'Modelo'].forEach((h, i) => cab.append(el('th', h, i === 3 ? 'num' : '')));
+    t.append(cab);
+    m.ultimas.forEach((u) => {
+      const tr = el('tr');
+      const res = el('td');
+      res.append(u.recusou ? el('span', 'recusou', 'tag') : !u.citacoes_validas ? el('span', 'sem citação válida', 'tag alerta') : !u.numeros_conferem ? el('span', 'número fora dos trechos', 'tag alerta') : el('span', 'respondeu com fonte', 'tag ok'));
+      tr.append(
+        el('td', new Date(u.quando * 1000).toLocaleString('pt-BR')),
+        el('td', u.pergunta),
+        res,
+        el('td', num(u.ms_total) + ' ms', 'num'),
+        el('td', u.modelo),
+      );
+      t.append(tr);
+    });
+    ultimas.append(t);
+
+    const tf = el('table');
+    const cf = el('tr');
+    cf.append(el('th', 'Trecho'), el('th', 'Vezes usado', 'num'));
+    tf.append(cf);
+    m.fontes_mais_usadas.forEach(([ref, n]) => { const tr = el('tr'); tr.append(el('td', ref), el('td', num(n), 'num')); tf.append(tr); });
+    fontes.append(tf);
+  }
+
+  atualizar();
+  setInterval(atualizar, 10000);
+</script>
+</body>
+</html>
