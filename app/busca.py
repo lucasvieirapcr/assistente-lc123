@@ -1,5 +1,3 @@
-"""Índice de busca híbrida: BM25 (lexical) + embeddings (semântica), fundidos por Reciprocal Rank Fusion."""
-
 import hashlib
 import json
 import logging
@@ -30,7 +28,6 @@ def carregar_trechos() -> list[Trecho]:
 
 
 def com_cabecalho(trechos: list[Trecho]) -> list[str]:
-    """Cabeçalho contextual: cada parágrafo é indexado junto com o início do caput do seu artigo."""
     caput: dict[str, str] = {}
     for t in trechos:
         caput.setdefault(t.art, " ".join(t.texto.split()[:25]))
@@ -71,7 +68,6 @@ class Indice:
             self.matriz = self._vetores(textos, nome_modelo)
 
     def _vetores(self, textos: list[str], nome_modelo: str) -> np.ndarray:
-        """Calcula os embeddings dos trechos uma vez e guarda em cache (muda se o texto ou o modelo mudar)."""
         chave = hashlib.sha256((nome_modelo + "\n".join(textos)).encode()).hexdigest()[:16]
         arquivo = CACHE / f"emb_{chave}.npy"
         if arquivo.exists():
@@ -97,7 +93,6 @@ class Indice:
         sem: list[int] = []
         sim_max = None
         if self.matriz is not None and metodo != "bm25":
-            # a semântica usa a pergunta como o usuário escreveu: o modelo de embeddings entende sinônimos sozinho
             sem, sims = self.semantica(pergunta_original or consulta)
             sim_max = float(sims.max())
         if metodo == "bm25" or not sem:
@@ -114,7 +109,6 @@ class Indice:
         )
 
     def cobertura(self, consulta: str, ids: list[int], n: int = 3) -> float:
-        """Parte dos termos da consulta presentes nos n primeiros trechos (0 a 1)."""
         q = set(tokens(consulta))
         if not q:
             return 0.0

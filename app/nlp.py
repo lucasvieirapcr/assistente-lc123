@@ -1,5 +1,3 @@
-"""Pré-processamento de texto em português: normalização, stopwords, stemming simplificado e reescrita da pergunta."""
-
 import re
 import unicodedata
 
@@ -26,7 +24,6 @@ SUFIXOS = [
 
 
 def radical(p: str) -> str:
-    """Stemming simplificado (inspirado no RSLP): corta um sufixo comum mantendo ao menos 4 letras."""
     for s in SUFIXOS:
         if len(p) - len(s) >= 4 and p.endswith(s):
             return p[: -len(s)]
@@ -43,7 +40,6 @@ def tokens(texto: str) -> list[str]:
     ]
 
 
-# Linguagem do dia a dia -> termos da lei. Barato e previsível; roda antes da busca.
 GLOSSARIO: list[tuple[str, str]] = [
     (r"\bmei\b", "microempreendedor individual"),
     (r"fatur\w*|ganh\w*|receb\w*", "receita bruta"),

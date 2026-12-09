@@ -1,8 +1,3 @@
-"""Registro de cada resposta em SQLite e cálculo das métricas do painel.
-
-Por privacidade, não guardamos IP nem identificação do usuário: só a pergunta (cortada), as fontes e as medidas.
-"""
-
 import json
 import sqlite3
 import threading

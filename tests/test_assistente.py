@@ -1,5 +1,3 @@
-"""Testes que rodam sem LLM e sem internet (provedor = nenhum): busca BM25, trava de recusa e a API."""
-
 import os
 
 os.environ["PROVEDOR"] = "nenhum"

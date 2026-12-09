@@ -1,5 +1,3 @@
-"""Cria o modelo de chat e o de embeddings conforme o provedor configurado (Ollama local ou Azure OpenAI)."""
-
 from langchain_core.embeddings import Embeddings
 from langchain_core.language_models import BaseChatModel
 
@@ -7,11 +5,9 @@ from .config import Config
 
 
 def criar_modelos(c: Config) -> tuple[BaseChatModel | None, Embeddings | None, str, str]:
-    """Devolve (chat, embeddings, nome do modelo de chat, nome do modelo de embeddings)."""
     if c.provedor == "ollama":
         from langchain_ollama import ChatOllama, OllamaEmbeddings
 
-        # num_ctx: o padrão do Ollama é curto e cortaria os trechos da lei enviados no prompt
         chat = ChatOllama(model=c.ollama_modelo_chat, base_url=c.ollama_url, temperature=0, num_ctx=8192)
         emb = OllamaEmbeddings(model=c.ollama_modelo_embeddings, base_url=c.ollama_url)
         return chat, emb, c.ollama_modelo_chat, c.ollama_modelo_embeddings

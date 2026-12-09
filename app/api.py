@@ -1,5 +1,3 @@
-"""API do assistente: POST /perguntar, GET /saude, GET /metricas e o painel em GET /painel."""
-
 import logging
 import time
 from collections import defaultdict, deque
@@ -48,7 +46,6 @@ app.add_middleware(
     allow_headers=["Content-Type"],
 )
 
-# Limite simples por IP, só em memória (o IP não é gravado em lugar nenhum)
 _pedidos: dict[str, deque] = defaultdict(deque)
 
 

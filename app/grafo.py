@@ -1,9 +1,3 @@
-"""Fluxo do assistente orquestrado com LangGraph:
-
-    reescrever -> recuperar -> (tem base?) -> gerar
-                                          \\-> recusar
-"""
-
 import re
 import time
 from typing import TypedDict
@@ -30,7 +24,6 @@ PROMPT_SISTEMA = (
     "Nunca responda só com o número do trecho."
 )
 
-# Exemplo resolvido (few-shot) com um artigo real que não está no índice: mostra o formato sem vazar resposta.
 EXEMPLO_PERGUNTA = (
     "Trechos da lei:\n[1] Art. 70. As microempresas e as empresas de pequeno porte são desobrigadas da realização de "
     "reuniões e assembleias em qualquer das situações previstas na legislação civil, as quais serão substituídas por "
@@ -73,17 +66,12 @@ class Estado(TypedDict, total=False):
 
 
 def numeros_conferem(resposta: str, contexto: str) -> bool:
-    """Checagem de fidelidade barata: todo valor, percentual ou prazo citado na resposta precisa existir nos trechos.
-
-    Pega o tipo de erro mais perigoso num assunto como este, que é o modelo inventar um número.
-    """
     sem_citacoes = re.sub(r"\[\d+\]", " ", resposta)
     numeros = {n.rstrip(".,") for n in re.findall(r"\d[\d.,]*", sem_citacoes)}
     return all(n in contexto for n in numeros)
 
 
 def resposta_extrativa(indice: Indice, consulta: str, ids: list[int], max_frases: int = 3) -> str:
-    """Sem LLM: escolhe as frases dos trechos que mais compartilham termos com a pergunta."""
     q = set(tokens(consulta))
     frases = []
     for fonte, i in enumerate(ids[:3]):
@@ -116,8 +104,6 @@ def montar_grafo(indice: Indice, chat: BaseChatModel | None, c: Config):
     def tem_base(e: Estado) -> str:
         if not e["ids"]:
             return "recusar"
-        # com embeddings, a similaridade separa bem perguntas do assunto (calibrada em avaliacao/);
-        # sem eles, vale a cobertura lexical. Uma segunda trava fica no prompt: o LLM recusa se os trechos não respondem.
         if e["similaridade_max"] is not None:
             return "gerar" if e["similaridade_max"] >= c.similaridade_minima else "recusar"
         return "gerar" if e["cobertura"] >= c.cobertura_minima else "recusar"
@@ -146,7 +132,6 @@ def montar_grafo(indice: Indice, chat: BaseChatModel | None, c: Config):
         return {
             "recusou": recusou,
             "resposta": texto,
-            # monitoramento: toda resposta precisa citar, e só trechos que foram enviados
             "citacoes_validas": recusou or (bool(citadas) and citadas <= set(range(1, len(e["ids"]) + 1))),
             "numeros_conferem": recusou or numeros_conferem(texto, contexto),
             "tokens_entrada": uso.get("input_tokens", 0),

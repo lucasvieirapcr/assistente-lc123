@@ -1,12 +1,3 @@
-"""Avaliação do assistente.
-
-Uso:
-    python -m avaliacao.avaliar            # só a recuperação (rápido)
-    python -m avaliacao.avaliar --llm      # também gera as respostas e confere recusas e citações
-
-Grava o resultado em avaliacao/resultados.md.
-"""
-
 import argparse
 import json
 import statistics

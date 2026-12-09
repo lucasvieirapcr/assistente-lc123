@@ -11,7 +11,6 @@ RUN pip install -r requirements.txt
 
 COPY app ./app
 
-# roda sem privilégios de root; /dados guarda o cache de embeddings e o banco de métricas
 RUN useradd --create-home assistente && mkdir -p /dados && chown assistente /dados /app
 USER assistente
 ENV BANCO_METRICAS=/dados/metricas.db
